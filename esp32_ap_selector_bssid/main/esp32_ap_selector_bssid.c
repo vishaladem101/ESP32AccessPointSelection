@@ -1,18 +1,106 @@
 #include <stdio.h>
-#include "stdlib.h"
+#include <stdlib.h>
 #include <string.h>
 
-#include "nvs_flash.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/event_groups.h"
+
 #include "esp_err.h"
-
-#include "esp_netif.h"
+#include "esp_log.h"
 #include "esp_event.h"
+#include "esp_netif.h"
 #include "esp_wifi.h"
-#include "esp_wifi_default.h"
+#include "nvs_flash.h"
 
-#define TARGET_SSID "karthik_4G"
+#include "wifi_secrets.h"
+
+#define WIFI_CONNECTED_BIT    BIT0
+#define WIFI_FAIL_BIT         BIT1
+#define WIFI_DISCONNECTED_BIT BIT2
+
+#define MAX_RETRY           5
+#define RETRY_DELAY_MS      180000
+#define RETRY_INTERVAL_MS   5000 
+
+static EventGroupHandle_t s_wifi_event_group;
+
+static int s_retry_num = 0;
+
+static const char *TAG = "AP_SELECTOR";
+
+static void wifi_event_handler(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data){
+
+    // Event 1: Wifi connected to an AP
+    if(event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_CONNECTED){
+        ESP_LOGI(TAG, "Connected with Wi-Fi AP");
+    }
+
+    // Event 2: Wi-Fi disconnected
+    else if(event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED){
+
+        xEventGroupClearBits(s_wifi_event_group, WIFI_CONNECTED_BIT);
+    
+        ESP_LOGW(TAG, "Wi-Fi disconnected!");
+    
+        // Notify app_main() that a retry may be needed.
+        xEventGroupSetBits(s_wifi_event_group, WIFI_DISCONNECTED_BIT);
+    }
+
+    // Event 3: ESP32 received an IP address
+    else if(event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP){
+        wifi_ap_record_t ap_info;
+
+        if(esp_wifi_sta_get_ap_info(&ap_info) == ESP_OK){
+            ESP_LOGI(TAG,
+                     "Connected BSSID: %02X:%02X:%02X:%02X:%02X:%02X",
+                     ap_info.bssid[0],
+                     ap_info.bssid[1],
+                     ap_info.bssid[2],
+                     ap_info.bssid[3],
+                     ap_info.bssid[4],
+                     ap_info.bssid[5]);
+            if(memcmp(ap_info.bssid, TARGET_BSSID, 6) == 0){
+                ESP_LOGI(TAG, "Target BSSID verified");
+
+                s_retry_num = 0;
+
+                xEventGroupClearBits(
+                    s_wifi_event_group,
+                    WIFI_FAIL_BIT
+                );
+
+                xEventGroupSetBits(
+                    s_wifi_event_group,
+                    WIFI_CONNECTED_BIT
+                );
+            }
+            else{
+                ESP_LOGE(TAG, "Connected to unexpected BSSID!");
+
+                xEventGroupSetBits(
+                    s_wifi_event_group,
+                    WIFI_FAIL_BIT
+                );
+                esp_wifi_disconnect();
+            }
+        }
+        else{
+            ESP_LOGE(TAG, "Unable to retrieve connected AP information");
+
+            xEventGroupSetBits(
+                s_wifi_event_group,
+                WIFI_FAIL_BIT
+            );
+        }
+    }
+    
+}
+
 
 static void initialize_nvs(void){
+
+    
     esp_err_t ret = nvs_flash_init();
     if(ret == ESP_ERR_NVS_NO_FREE_PAGES || ret == ESP_ERR_NVS_NEW_VERSION_FOUND){
         ESP_ERROR_CHECK(nvs_flash_erase());
@@ -26,6 +114,14 @@ static void initialize_nvs(void){
 
 static void initialize_wifi(void){
 
+    // Create Event Group
+    s_wifi_event_group = xEventGroupCreate();
+
+    if(s_wifi_event_group == NULL){
+        ESP_LOGE(TAG, "Failed to create Wi-Fi event group");
+        abort();
+    }
+    
     // Initialize Network Interface and TCP/IP
     ESP_ERROR_CHECK(esp_netif_init());
 
@@ -41,6 +137,20 @@ static void initialize_wifi(void){
     // Initialize Wi-Fi driver 
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
 
+    ESP_ERROR_CHECK(esp_event_handler_register(
+        WIFI_EVENT,
+        ESP_EVENT_ANY_ID,
+        &wifi_event_handler,
+        NULL
+    ));
+    
+    ESP_ERROR_CHECK(esp_event_handler_register(
+        IP_EVENT,
+        IP_EVENT_STA_GOT_IP,
+        &wifi_event_handler,
+        NULL
+    ));
+    
     // Set ESP32 as Wi-Fi Station 
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
 
@@ -109,6 +219,32 @@ static void scan_access_points(void){
     printf("\nWi-Fi scan completed\n");    
 }
 
+static void connect_to_target_ap(void){
+    wifi_config_t wifi_config = {0};
+
+    strncpy((char*) wifi_config.sta.ssid, TARGET_SSID, sizeof(wifi_config.sta.ssid) - 1);
+
+    strncpy((char*) wifi_config.sta.password, WIFI_PASSWORD, sizeof(wifi_config.sta.password) - 1);
+
+    // Enable bssid locking
+    wifi_config.sta.bssid_set = true;
+
+    // Copy the selected AP's BSSID 
+    memcpy(wifi_config.sta.bssid, TARGET_BSSID, 6);
+
+    ESP_ERROR_CHECK(esp_wifi_set_config(
+        WIFI_IF_STA,
+        &wifi_config
+    ));
+
+    printf("\nConnecting to selected BSSID...\n");
+
+    // esp_wifi_connect() tells the Wi-Fi driver to begin connecting using the configuration we just applied.
+    ESP_ERROR_CHECK(esp_wifi_connect());
+}
+
+
+
 void app_main(void)
 {
     printf("ESP32 Access Point Selection Project Started!\n");
@@ -118,6 +254,69 @@ void app_main(void)
     initialize_wifi();
 
     scan_access_points();
-    
 
+    // Start the first connection attempt
+    connect_to_target_ap();
+
+    while (1)
+    {
+        EventBits_t bits = xEventGroupWaitBits(
+            s_wifi_event_group,
+            WIFI_CONNECTED_BIT | WIFI_DISCONNECTED_BIT,
+            pdTRUE,          // Clear received bits
+            pdFALSE,         // Wait for either bit
+            portMAX_DELAY
+        );
+    
+        // Successfully connected to the target AP
+        if (bits & WIFI_CONNECTED_BIT)
+        {
+            ESP_LOGI(TAG, "Successfully connected to target AP!");
+            s_retry_num = 0;
+        }
+    
+        // Disconnection detected
+        if (bits & WIFI_DISCONNECTED_BIT)
+        {
+            if (s_retry_num < MAX_RETRY)
+            {
+                s_retry_num++;
+    
+                ESP_LOGW(TAG, "Retry attempt %d/%d",
+                         s_retry_num, MAX_RETRY);
+    
+                ESP_LOGI(TAG, "Waiting 5 seconds before retrying...");
+    
+                vTaskDelay(pdMS_TO_TICKS(RETRY_INTERVAL_MS));
+    
+                esp_err_t ret = esp_wifi_connect();
+    
+                if (ret != ESP_OK)
+                {
+                    ESP_LOGE(TAG, "Connection request failed: %s",
+                             esp_err_to_name(ret));
+                }
+            }
+            else
+            {
+                ESP_LOGE(TAG, "All 5 retries exhausted!");
+    
+                ESP_LOGW(TAG, "Waiting 3 minutes before starting a new cycle...");
+    
+                vTaskDelay(pdMS_TO_TICKS(RETRY_DELAY_MS));
+    
+                s_retry_num = 0;
+    
+                ESP_LOGI(TAG, "Starting a new connection cycle...");
+    
+                esp_err_t ret = esp_wifi_connect();
+    
+                if (ret != ESP_OK)
+                {
+                    ESP_LOGE(TAG, "Connection request failed: %s",
+                             esp_err_to_name(ret));
+                }
+            }
+        }
+    }
 }
