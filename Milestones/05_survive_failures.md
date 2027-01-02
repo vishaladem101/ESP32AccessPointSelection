@@ -8,14 +8,14 @@
 ## 2. Test Cases
 
 ### Test 1: Power off the preferred access point, then power it on again
-- Preferred BSSID `42:C3:14:4B:EE:DA` was turned off at boot; after `5` retries (`reason code: 201`), it fell back to `40:1C:83:DB:5F:A6`.
-- After turning `42:C3:14:4B:EE:DA` back on, it passed `2` consecutive `30 s` checks (`RSSI: -34 dBm`) and switched back automatically.
+- Preferred BSSID `02:A4:7C:19:3E:11` was turned off at boot; after `5` retries (`reason code: 201`), it fell back to `12:8E:3B:70:C4:33`.
+- After turning `02:A4:7C:19:3E:11` back on, it passed `2` consecutive `30 s` checks (`RSSI: -34 dBm`) and switched back automatically.
 
 ```text
 I (707) AP_SELECTOR_M5: Scanning for APs matching SSID: karthik_4G...
-I (3207) AP_SELECTOR_M5: Scanned AP[0]: BSSID=40:1C:83:DB:5F:A6 | Ch=1 | RSSI=-21 dBm
-I (3207) AP_SELECTOR_M5: Scanned AP[1]: BSSID=00:67:62:A3:C0:31 | Ch=1 | RSSI=-71 dBm
-I (3237) AP_SELECTOR_M5: Connecting to preferred BSSID from NVS: 42:C3:14:4B:EE:DA
+I (3207) AP_SELECTOR_M5: Scanned AP[0]: BSSID=12:8E:3B:70:C4:33 | Ch=1 | RSSI=-21 dBm
+I (3207) AP_SELECTOR_M5: Scanned AP[1]: BSSID=0A:51:9D:44:82:22 | Ch=1 | RSSI=-71 dBm
+I (3237) AP_SELECTOR_M5: Connecting to preferred BSSID from NVS: 02:A4:7C:19:3E:11
 W (5657) AP_SELECTOR_M5: Disconnected (reason code: 201)
 W (5697) AP_SELECTOR_M5: Retry 1/5 in 1000 ms...
 W (9057) AP_SELECTOR_M5: Disconnected (reason code: 201)
@@ -30,7 +30,7 @@ W (22657) AP_SELECTOR_M5: Disconnected (reason code: 201)
 W (22697) AP_SELECTOR_M5: Preferred BSSID unreachable after 5 tries. Falling back to strongest AP...
 I (25877) AP_SELECTOR_M5: Connected to AP (waiting for IP...)
 I (26877) AP_SELECTOR_M5: Got IP: 10.42.0.156
-I (26877) AP_SELECTOR_M5: Connected! SSID: karthik_4G | BSSID: 40:1C:83:DB:5F:A6 | Channel: 1 | RSSI: -33 dBm
+I (26877) AP_SELECTOR_M5: Connected! SSID: karthik_4G | BSSID: 12:8E:3B:70:C4:33 | Channel: 1 | RSSI: -33 dBm
 I (56837) AP_SELECTOR_M5: Fallback check: scanning for preferred BSSID...
 I (59037) AP_SELECTOR_M5: Preferred AP found (RSSI: -34 dBm)
 I (59037) AP_SELECTOR_M5: Preferred AP healthy (1/2)
@@ -38,17 +38,17 @@ I (89037) AP_SELECTOR_M5: Fallback check: scanning for preferred BSSID...
 I (91237) AP_SELECTOR_M5: Preferred AP found (RSSI: -34 dBm)
 I (91237) AP_SELECTOR_M5: Preferred AP healthy (2/2)
 I (91237) AP_SELECTOR_M5: Preferred AP is stable! Switching back...
-I (91427) AP_SELECTOR_M5: Connecting to preferred BSSID from NVS: 42:C3:14:4B:EE:DA
+I (91427) AP_SELECTOR_M5: Connecting to preferred BSSID from NVS: 02:A4:7C:19:3E:11
 I (93097) AP_SELECTOR_M5: Connected to AP (waiting for IP...)
 I (94117) AP_SELECTOR_M5: Got IP: 172.20.149.64
-I (94117) AP_SELECTOR_M5: Connected! SSID: karthik_4G | BSSID: 42:C3:14:4B:EE:DA | Channel: 11 | RSSI: -32 dBm
+I (94117) AP_SELECTOR_M5: Connected! SSID: karthik_4G | BSSID: 02:A4:7C:19:3E:11 | Channel: 11 | RSSI: -32 dBm
 ```
 
 ### Test 2: Power the boards before the access points
-- ESP32 booted while `42:C3:14:4B:EE:DA` was off (and fallback could not complete). After exhausting retries, it waited `30 s` (`30000 ms`) and restarted the cycle, connecting to `42:C3:14:4B:EE:DA` once powered on.
+- ESP32 booted while `02:A4:7C:19:3E:11` was off (and fallback could not complete). After exhausting retries, it waited `30 s` (`30000 ms`) and restarted the cycle, connecting to `02:A4:7C:19:3E:11` once powered on.
 
 ```text
-I (3207) AP_SELECTOR_M5: Connecting to preferred BSSID from NVS: 42:C3:14:4B:EE:DA
+I (3207) AP_SELECTOR_M5: Connecting to preferred BSSID from NVS: 02:A4:7C:19:3E:11
 W (5637) AP_SELECTOR_M5: Disconnected (reason code: 201)
 W (5677) AP_SELECTOR_M5: Retry 1/5 in 1000 ms...
 W (9037) AP_SELECTOR_M5: Disconnected (reason code: 201)
@@ -75,10 +75,10 @@ W (54047) AP_SELECTOR_M5: Retry 5/5 in 1000 ms...
 W (60477) AP_SELECTOR_M5: Disconnected (reason code: 15)
 E (60497) AP_SELECTOR_M5: All retries failed. Waiting 30000 ms before restarting cycle...
 I (90447) AP_SELECTOR_M5: Restarting connection cycle...
-I (90467) AP_SELECTOR_M5: Connecting to preferred BSSID from NVS: 42:C3:14:4B:EE:DA
+I (90467) AP_SELECTOR_M5: Connecting to preferred BSSID from NVS: 02:A4:7C:19:3E:11
 I (91237) AP_SELECTOR_M5: Connected to AP (waiting for IP...)
 I (92267) AP_SELECTOR_M5: Got IP: 172.20.149.64
-I (92267) AP_SELECTOR_M5: Connected! SSID: karthik_4G | BSSID: 42:C3:14:4B:EE:DA | Channel: 6 | RSSI: -35 dBm
+I (92267) AP_SELECTOR_M5: Connected! SSID: karthik_4G | BSSID: 02:A4:7C:19:3E:11 | Channel: 6 | RSSI: -35 dBm
 ```
 
 ## 3. Documentation

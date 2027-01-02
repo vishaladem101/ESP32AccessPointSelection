@@ -10,12 +10,12 @@ On boot, `connect_to_wifi()` loads the optional preferred BSSID from NVS (`load_
 
 ```text
 I (705) AP_SELECTOR_M4: Scanning for APs matching SSID: karthik_4G...
-I (3205) AP_SELECTOR_M4: Scanned AP[0]: BSSID=42:C3:14:4B:EE:DA | Ch=6 | RSSI=-22 dBm
-I (3205) AP_SELECTOR_M4: Scanned AP[1]: BSSID=40:1C:83:DB:5F:A6 | Ch=1 | RSSI=-35 dBm
-I (3205) AP_SELECTOR_M4: Scanned AP[2]: BSSID=00:67:62:A3:C0:31 | Ch=1 | RSSI=-70 dBm
-I (3225) AP_SELECTOR_M4: Connecting to preferred BSSID: 40:1C:83:DB:5F:A6
+I (3205) AP_SELECTOR_M4: Scanned AP[0]: BSSID=02:A4:7C:19:3E:11 | Ch=6 | RSSI=-22 dBm
+I (3205) AP_SELECTOR_M4: Scanned AP[1]: BSSID=12:8E:3B:70:C4:33 | Ch=1 | RSSI=-35 dBm
+I (3205) AP_SELECTOR_M4: Scanned AP[2]: BSSID=0A:51:9D:44:82:22 | Ch=1 | RSSI=-70 dBm
+I (3225) AP_SELECTOR_M4: Connecting to preferred BSSID: 12:8E:3B:70:C4:33
 I (6775) AP_SELECTOR_M4: Got IP: 10.42.0.156
-I (6775) AP_SELECTOR_M4: Connected! SSID: karthik_4G | BSSID: 40:1C:83:DB:5F:A6 | Channel: 1 | RSSI: -33 dBm
+I (6775) AP_SELECTOR_M4: Connected! SSID: karthik_4G | BSSID: 12:8E:3B:70:C4:33 | Channel: 1 | RSSI: -33 dBm
 ```
 
 ## 2. If it can’t be reached after a few tries, join the strongest access point with the same name
@@ -26,9 +26,9 @@ After `MAX_RETRY` (`5`) failed attempts on the preferred BSSID (`reason code: 20
 
 ```text
 I (705) AP_SELECTOR_M4: Scanning for APs matching SSID: karthik_4G...
-I (3215) AP_SELECTOR_M4: Scanned AP[0]: BSSID=42:C3:14:4B:EE:DA | Ch=6 | RSSI=-22 dBm
-I (3215) AP_SELECTOR_M4: Scanned AP[1]: BSSID=00:67:62:A3:C0:31 | Ch=1 | RSSI=-69 dBm
-I (3225) AP_SELECTOR_M4: Connecting to preferred BSSID: 40:1C:83:DB:5F:A6
+I (3215) AP_SELECTOR_M4: Scanned AP[0]: BSSID=02:A4:7C:19:3E:11 | Ch=6 | RSSI=-22 dBm
+I (3215) AP_SELECTOR_M4: Scanned AP[1]: BSSID=0A:51:9D:44:82:22 | Ch=1 | RSSI=-69 dBm
+I (3225) AP_SELECTOR_M4: Connecting to preferred BSSID: 12:8E:3B:70:C4:33
 W (5645) AP_SELECTOR_M4: Disconnected (reason code: 201)
 I (5645) AP_SELECTOR_M4: Retrying connection (1/5)...
 W (8065) AP_SELECTOR_M4: Disconnected (reason code: 201)
@@ -42,7 +42,7 @@ I (15315) AP_SELECTOR_M4: Retrying connection (5/5)...
 W (17735) AP_SELECTOR_M4: Disconnected (reason code: 201)
 W (17735) AP_SELECTOR_M4: Preferred BSSID unreachable after 5 tries. Falling back to strongest AP...
 I (21305) AP_SELECTOR_M4: Got IP: 172.20.149.64
-I (21305) AP_SELECTOR_M4: Connected! SSID: karthik_4G | BSSID: 42:C3:14:4B:EE:DA | Channel: 6 | RSSI: -22 dBm
+I (21305) AP_SELECTOR_M4: Connected! SSID: karthik_4G | BSSID: 02:A4:7C:19:3E:11 | Channel: 6 | RSSI: -22 dBm
 ```
 
 ## 3. Decide when a board should go back to the preferred one, and write down why
@@ -60,8 +60,8 @@ I (21305) AP_SELECTOR_M4: Connected! SSID: karthik_4G | BSSID: 42:C3:14:4B:EE:DA
 
 ```text
 I (278256) AP_SELECTOR_M4: Got IP: 192.168.29.153
-I (278256) AP_SELECTOR_M4: Connected! SSID: karthik_4G | BSSID: 00:67:62:A3:C0:31 | Channel: 1 | RSSI: -66 dBm
+I (278256) AP_SELECTOR_M4: Connected! SSID: karthik_4G | BSSID: 0A:51:9D:44:82:22 | Channel: 1 | RSSI: -66 dBm
 status
-I (288316) AP_SELECTOR_M4: Preferred BSSID: 40:1C:83:DB:5F:A6 | Fallback: YES
-I (288316) AP_SELECTOR_M4: Connected! SSID: karthik_4G | BSSID: 00:67:62:A3:C0:31 | Channel: 1 | RSSI: -81 dBm
+I (288316) AP_SELECTOR_M4: Preferred BSSID: 12:8E:3B:70:C4:33 | Fallback: YES
+I (288316) AP_SELECTOR_M4: Connected! SSID: karthik_4G | BSSID: 0A:51:9D:44:82:22 | Channel: 1 | RSSI: -81 dBm
 ```
