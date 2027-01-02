@@ -1,2 +1,7 @@
 # Private Wi-Fi credentials
-esp32_ap_selector_bssid/main/wifi_secrets.h
+**/wifi_secrets.h
+
+# ESP-IDF build & editor artifacts
+**/build/
+.cache/
+.vscode/
