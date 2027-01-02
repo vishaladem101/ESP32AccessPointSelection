@@ -103,6 +103,8 @@ The source file `esp32_ap_selector_bssid/main/esp32_ap_selector_bssid.c` include
 - `WIFI_PASSWORD`: Wi-Fi password for that SSID.
 - `TARGET_BSSID_STR`: Target Access Point MAC address in `XX:XX:XX:XX:XX:XX` format (17 characters, colon-separated hexadecimal).
 
+> **Optional — Save CPU/Boot Time (Skip Diagnostic Scan):** `scan_access_points()` only scans and prints nearby APs matching `TARGET_SSID` for debugging; `connect_to_target_ap()` does not depend on it. Before building, you can comment out `scan_access_points();` inside `app_main()` (along with the `static void scan_access_points(void)` definition to avoid unused-function compiler warnings) in `esp32_ap_selector_bssid/main/esp32_ap_selector_bssid.c` to connect directly to `TARGET_BSSID_STR` with the same retry and BSSID-verification behavior.
+
 ### 4. Build, Flash, and Monitor
 
 From inside `esp32_ap_selector_bssid/`:

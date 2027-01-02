@@ -184,6 +184,7 @@ static void initialize_wifi(void){
     ESP_ERROR_CHECK(esp_netif_init());
 
     // Create the default event loop
+    // Creates a dedicated background FreeRTOS task (sys_evt) and an event queue to dispatch system events
     ESP_ERROR_CHECK(esp_event_loop_create_default());
 
     // Create Wi-Fi Station Interface
