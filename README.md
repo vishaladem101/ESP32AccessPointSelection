@@ -121,3 +121,39 @@ idf.py -p /dev/ttyUSB0 build flash monitor
 ## Test Cases
 
 All 8 test scenarios (`TC-01` through `TC-08`)—including initial connection, missing AP retry/cooldown cycles, AP power-cycling recovery (5 s and 30 s), stronger competing AP rejection, wrong password handling, and BSSID change detection—are documented with serial logs in [`esp32_ap_selector_bssid/test_cases.md`](esp32_ap_selector_bssid/test_cases.md).
+
+---
+
+## Practice Milestones (`esp32_ap_selector_01` – `esp32_ap_selector_05`)
+
+Alongside the completed `esp32_ap_selector_bssid` project, this repository includes step-by-step practice projects following [`access_point_project.pdf`](access_point_project.pdf), with logs and observations recorded in `Milestones/`:
+
+| Project | Milestone | Summary | Notes & Logs |
+| :--- | :--- | :--- | :--- |
+| `esp32_ap_selector_01/` | 1. Connect one board | Joins a single AP and logs SSID, BSSID, channel, and RSSI via `esp_wifi_sta_get_ap_info()` | [`01_connect_one_board.md`](Milestones/01_connect_one_board.md) |
+| `esp32_ap_selector_02/` | 2. Reproduce the problem | Runs 20 restarts using default `WIFI_FAST_SCAN` to show random/weak AP selection | [`02_reproduce_the_problem.md`](Milestones/02_reproduce_the_problem.md) |
+| `esp32_ap_selector_03/` | 3. Pick the strongest signal | Uses `WIFI_ALL_CHANNEL_SCAN` + `WIFI_CONNECT_AP_BY_SIGNAL` and records connection times across 20 restarts | [`03_pick_strongest_signal.md`](Milestones/03_pick_strongest_signal.md) |
+| `esp32_ap_selector_04/` | 4. Prefer a chosen AP | Stores optional preferred BSSID in NVS (`set <BSSID>`, `clear`, `status`), falls back to strongest AP after 5 retries, and switches back after 2 consecutive healthy scans (`RSSI >= -75 dBm`) checked every `30 s` | [`04_prefer_choosen_access_point.md`](Milestones/04_prefer_choosen_access_point.md) |
+| `esp32_ap_selector_05/` | 5. Survive failures | Retries `5` times (`1 s` interval), falls back to strongest AP, waits `30 s` between cycles when no AP is reachable, and automatically switches back when the preferred AP returns | [`05_survive_failures.md`](Milestones/05_survive_failures.md) |
+
+### Setup for Any Milestone Project (`01`–`05`)
+
+1. Create `wifi_secrets.h` inside the milestone's `main/` folder (ignored by Git):
+   ```c
+   #ifndef WIFI_SECRETS_H
+   #define WIFI_SECRETS_H
+
+   #define WIFI_SSID     "YOUR_WIFI_SSID"
+   #define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+
+   #endif // WIFI_SECRETS_H
+   ```
+2. Build, flash, and monitor from that project's folder (e.g., `esp32_ap_selector_04/`):
+   ```bash
+   idf.py set-target esp32
+   idf.py -p /dev/ttyUSB0 build flash monitor
+   ```
+3. **Milestone 4 Serial Commands** (in `idf.py monitor`, no rebuild needed):
+   - `set XX:XX:XX:XX:XX:XX` — saves preferred BSSID to NVS (`wifi_cfg` / `pref_bssid`) and switches immediately
+   - `clear` — removes preferred BSSID from NVS and reverts to strongest-AP selection
+   - `status` — displays the stored preferred BSSID, fallback state, and current AP info
